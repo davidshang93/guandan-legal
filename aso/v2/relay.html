@@ -1,0 +1,16 @@
+<!doctype html><meta charset="utf-8"><title>asset relay</title>
+<p id="s">relay</p>
+<script>
+// Hands ASO assets from this site to the App Store Connect tab that opened it (upload helper).
+const files = new URLSearchParams(location.search).get('f').split(',');
+(async () => {
+  const out = [];
+  for (const f of files) {
+    if (!/^[a-z0-9\/\-.]+$/i.test(f)) continue;
+    const r = await fetch(f);
+    out.push({ name: f, blob: await r.blob() });
+  }
+  document.getElementById('s').textContent = 'sent ' + out.length;
+  window.opener && window.opener.postMessage({ asoRelay: out }, 'https://appstoreconnect.apple.com');
+})();
+</script>
